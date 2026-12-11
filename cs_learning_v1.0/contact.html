@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>留言反馈 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <div class="wrap">
+      <nav class="breadcrumb"><a href="index.html">首页</a> / 留言反馈</nav>
+
+      <section class="sec" style="padding-top:34px">
+        <div class="sec-head">
+          <div class="sec-no">FEEDBACK</div>
+          <div>
+            <h2 class="sec-h2">哪里写得不清楚，告诉我</h2>
+            <p class="sec-p">哪一页、哪句话读着别扭，写下来就行。笼统的"看不懂"帮不上忙，具体到章节和句子最有用。</p>
+          </div>
+        </div>
+
+        <div class="form-layout" style="grid-template-columns:minmax(0,680px)">
+          <form id="contact-form" novalidate>
+            <div class="field" id="f-name">
+              <label class="label" for="c-name">你的称呼 / NAME</label>
+              <input class="input" type="text" id="c-name" placeholder="怎么称呼你">
+              <div class="hint" data-hint>必填，1–20 个字符</div>
+            </div>
+
+            <div class="field" id="f-email">
+              <label class="label" for="c-email">邮箱 / EMAIL</label>
+              <input class="input" type="email" id="c-email" placeholder="example@mail.com">
+              <div class="hint" data-hint>用于回复，格式要合法</div>
+            </div>
+
+            <div class="field" id="f-topic">
+              <label class="label" for="c-topic">主题 / TOPIC</label>
+              <select id="c-topic">
+                <option value="课程内容建议">课程内容建议</option>
+                <option value="导航与地图">导航与地图问题</option>
+                <option value="功能反馈">功能反馈</option>
+                <option value="其他">其他</option>
+              </select>
+              <div class="hint" data-hint>选一个最接近的</div>
+            </div>
+
+            <div class="field" id="f-message">
+              <label class="label" for="c-message">留言内容 / MESSAGE <span class="counter" id="c-counter">还可以输入 200 字</span></label>
+              <textarea id="c-message" maxlength="200" placeholder="具体一点会更有用，比如哪一页、哪句话看不懂"></textarea>
+              <div class="hint" data-hint>10–200 字</div>
+            </div>
+
+            <button class="btn-lime" type="submit">提交留言</button>
+            <div class="field" style="margin-top:14px"><div class="ok" id="contact-msg" style="min-height:0"></div></div>
+          </form>
+        </div>
+
+        <div style="margin-top:44px">
+          <div class="sec-head" style="grid-template-columns:132px 1fr;margin-bottom:18px">
+            <div class="sec-no">LOG</div>
+            <div><h2 class="sec-h2" style="font-size:20px">已提交的留言</h2></div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <colgroup><col style="width:110px"><col style="width:150px"><col><col style="width:170px"></colgroup>
+              <thead><tr><th>称呼</th><th>主题</th><th>内容</th><th>时间</th></tr></thead>
+              <tbody id="message-body"></tbody>
+            </table>
+            <div class="empty-note" id="msg-empty">还没有留言</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function getMessages() {
+      try { return JSON.parse(localStorage.getItem("cs_messages")) || []; }
+      catch (e) { return []; }
+    }
+    function saveMessages(list) { try { localStorage.setItem("cs_messages", JSON.stringify(list)); } catch (e) {} }
+
+    function setField(id, state, text) {
+      var field = document.getElementById(id);
+      var box = field.querySelector(".err, .ok") || document.createElement("div");
+      if (!box.parentNode) field.appendChild(box);
+      box.className = state === "ok" ? "ok" : (state === "err" ? "err" : "hint");
+      box.textContent = text || field.querySelector("[data-hint]").getAttribute("data-hint");
+      field.classList.toggle("invalid", state === "err");
+    }
+
+    function renderMessages() {
+      var list = getMessages();
+      var body = document.getElementById("message-body");
+      document.getElementById("msg-empty").style.display = list.length ? "none" : "block";
+      body.innerHTML = list.map(function (m) {
+        return "<tr><td>" + m.name + "</td><td>" + m.topic + "</td><td>" + m.message + "</td><td class='mono' style='font-size:10px;color:var(--paper-38)'>" + m.time + "</td></tr>";
+      }).join("");
+    }
+
+    var nameEl = document.getElementById("c-name");
+    var mailEl = document.getElementById("c-email");
+    var msgEl = document.getElementById("c-message");
+    var counter = document.getElementById("c-counter");
+    var MAX = 200;
+
+    nameEl.addEventListener("blur", function () {
+      var v = nameEl.value.trim();
+      if (!v) return setField("f-name", "err", "至少留个称呼。");
+      if (v.length > 20) return setField("f-name", "err", "20 字以内就好。");
+      setField("f-name", "ok", "好的。");
+    });
+
+    mailEl.addEventListener("blur", function () {
+      var v = mailEl.value.trim();
+      if (!v) return setField("f-email", "err", "邮箱不能为空。");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return setField("f-email", "err", "格式不对，检查一下 @ 和域名。");
+      setField("f-email", "ok", "格式没问题。");
+    });
+
+    /* 字数：显示"还可以输入多少"，而不是冷冰冰的"最多 200" */
+    msgEl.addEventListener("input", function () {
+      var left = MAX - msgEl.value.length;
+      counter.textContent = left > 0 ? "还可以输入 " + left + " 字" : "已经写满";
+      if (msgEl.value.length && msgEl.value.length < 10) setField("f-message", "err", "再写 " + (10 - msgEl.value.length) + " 个字，说得清问题。");
+      else if (msgEl.value.length >= 10) setField("f-message", "ok", "够了，可以提交。");
+      else setField("f-message", "hint");
+    });
+
+    document.getElementById("contact-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var out = document.getElementById("contact-msg");
+      var name = nameEl.value.trim();
+      var email = mailEl.value.trim();
+      var message = msgEl.value.trim();
+
+      if (!name) { setField("f-name", "err", "至少留个称呼。"); nameEl.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setField("f-email", "err", "邮箱格式不对。"); mailEl.focus(); return; }
+      if (message.length < 10) { setField("f-message", "err", "留言太短了，再写几个字。"); msgEl.focus(); return; }
+
+      var list = getMessages();
+      list.unshift({
+        name: name,
+        email: email,
+        topic: document.getElementById("c-topic").value,
+        message: message,
+        time: new Date().toLocaleString("zh-CN", { hour12: false })
+      });
+      saveMessages(list);
+
+      out.className = "ok";
+      out.textContent = "已提交，感谢反馈。";
+      this.reset();
+      counter.textContent = "还可以输入 200 字";
+      ["f-name", "f-email", "f-message"].forEach(function (id) {
+        var f = document.getElementById(id);
+        f.classList.remove("invalid");
+        var b = f.querySelector(".err, .ok");
+        if (b) { b.className = "hint"; b.textContent = f.querySelector("[data-hint]").getAttribute("data-hint"); }
+      });
+      renderMessages();
+    });
+
+    document.addEventListener("DOMContentLoaded", renderMessages);
+  </script>
+</body>
+</html>

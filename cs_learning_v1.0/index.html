@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <!-- 首屏：一句话 + 编号索引 + 三格数据 -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-kicker">CS KNOWLEDGE HUB / 计算机核心课学习站</div>
+            <h1 class="hero-h1">计算机科学<br>最重要的 <span>8</span> 门课。</h1>
+            <p class="hero-sub">从晶体管到 Transformer，一条线走完。每门课拆成章节与知识点，配知识地图与随堂测验。</p>
+            <div class="hero-actions">
+              <a class="btn-lime" href="composition.html">从第 01 门开始 →</a>
+              <a class="btn-line" href="mindmap.html">先看知识地图</a>
+            </div>
+          </div>
+          <nav class="index-list" id="home-index" aria-label="课程索引"></nav>
+        </div>
+
+        <div class="cells" id="home-cells"></div>
+      </div>
+    </section>
+
+    <!-- 三条方向 -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-no">01 / MAP OF CS</div>
+          <div>
+            <h2 class="sec-h2">八门课，三条线</h2>
+            <p class="sec-p">硬件讲机器怎么跑，软件讲程序怎么组织，智能讲数据怎么学。三条线在操作系统和网络处交汇，构成一台能思考的计算机。</p>
+          </div>
+        </div>
+        <div class="dirs">
+          <div class="dir">
+            <div class="dir-no">01 — HARDWARE</div>
+            <h3>硬件基础</h3>
+            <p>从门电路到指令流水线。理解 CPU 如何取指、译码、执行，存储器为什么分层，I/O 如何与主机对话。</p>
+            <a class="btn-quiet" href="courses.html?cat=hardware">查看方向 →</a>
+          </div>
+          <div class="dir">
+            <div class="dir-no">02 — SOFTWARE</div>
+            <h3>软件基础</h3>
+            <p>数据结构与算法决定程序跑得快不快，操作系统决定资源分得公不公平，网络决定进程之间能不能说话。</p>
+            <a class="btn-quiet" href="courses.html?cat=software">查看方向 →</a>
+          </div>
+          <div class="dir">
+            <div class="dir-no">03 — INTELLIGENCE</div>
+            <h3>智能方向</h3>
+            <p>从感知机到 Transformer。机器学习给方法，深度学习给表示，模式识别把模型落回具体任务。</p>
+            <a class="btn-quiet" href="courses.html?cat=ai">查看方向 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 平台功能 -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-no">02 / HOW TO USE</div>
+          <div>
+            <h2 class="sec-h2">三种进入方式</h2>
+            <p class="sec-p">想按顺序学，走目录；想看看全局，走地图；只想抓重点，按收藏走。</p>
+          </div>
+        </div>
+        <div class="feats">
+          <div class="feat">
+            <div class="dir-no">01 — TREE</div>
+            <h3>三级目录</h3>
+            <p>科目 → 章节 → 知识点逐级展开，右栏随时告诉你读到哪里、这一章还剩几个点。</p>
+            <a class="btn-quiet" href="courses.html">进入课程 →</a>
+          </div>
+          <div class="feat">
+            <div class="dir-no">02 — MAP</div>
+            <h3>关卡地图</h3>
+            <p>八门课排成一条横向的路，通关一门亮一节。想按顺序走就一路滑下去，想先看全貌就叠成列表。</p>
+            <a class="btn-quiet" href="mindmap.html">打开地图 →</a>
+          </div>
+          <div class="feat">
+            <div class="dir-no">03 — SAVE</div>
+            <h3>收藏与测验</h3>
+            <p>收藏重点课程并在表格里加备注；每门课配随堂测验，错题数会回到地图上提醒你。</p>
+            <a class="btn-quiet" href="favorites.html">我的收藏 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    /* 首页编号索引：从 SITE 生成，保证与课程数据同步 */
+    document.addEventListener("DOMContentLoaded", function () {
+      var host = document.getElementById("home-index");
+      if (!host) return;
+      host.innerHTML = SITE.courses.map(function (c, i) {
+        var total = c.chapters.reduce(function (s, ch) { return s + ch.points.length; }, 0);
+        return '<a class="index-row" href="' + c.file + '">' +
+          "<i>" + (i + 1 < 10 ? "0" : "") + (i + 1) + "</i>" +
+          "<span>" + c.title + "</span>" +
+          "<em>" + c.chapters.length + " 章 / " + total + " 点</em>" +
+          "</a>";
+      }).join("");
+    });
+  </script>
+</body>
+</html>

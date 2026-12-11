@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课程总览 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <div class="wrap">
+      <nav class="breadcrumb"><a href="index.html">首页</a> / 课程总览</nav>
+
+      <section class="sec" style="padding-top:34px">
+        <div class="sec-head">
+          <div class="sec-no">COURSES / 08</div>
+          <div>
+            <h2 class="sec-h2">八门课，一张表</h2>
+            <p class="sec-p">从底层的门电路，到上层的模型训练。八门课按在体系里的分量排布，点任一门进入章节与知识点。</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <span class="lb">筛选 / FILTER</span>
+          <button class="filter-btn active" type="button" data-cat="all">全部 08</button>
+          <button class="filter-btn" type="button" data-cat="hardware">硬件 01</button>
+          <button class="filter-btn" type="button" data-cat="software">软件 03</button>
+          <button class="filter-btn" type="button" data-cat="ai">智能 04</button>
+        </div>
+
+        <div class="bento" id="course-cards"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    /* 读取 URL 参数 cat：index.html 的"查看方向"直接落到对应筛选 */
+    function getCat() {
+      var s = location.search.replace(/^\?/, "");
+      if (!s) return "all";
+      var kv = s.split("&")[0].split("=");
+      return decodeURIComponent(kv[1] || "all");
+    }
+
+    function applyFilter(cat) {
+      renderCourseCards("#course-cards", cat);
+      document.querySelectorAll(".filter-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-cat") === cat);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      applyFilter(getCat());
+      document.querySelectorAll(".filter-btn").forEach(function (b) {
+        b.addEventListener("click", function () { applyFilter(b.getAttribute("data-cat")); });
+      });
+    });
+  </script>
+</body>
+</html>

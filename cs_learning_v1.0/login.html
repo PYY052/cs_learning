@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录注册 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <div class="wrap">
+      <nav class="breadcrumb"><a href="index.html">首页</a> / 登录注册</nav>
+
+      <section class="sec" style="padding-top:34px">
+        <div class="sec-head">
+          <div class="sec-no">ACCOUNT</div>
+          <div>
+            <h2 class="sec-h2">登录，只是个身份</h2>
+            <p class="sec-p">登录之后，读过的章节、错过的题、收藏的重点都挂在这个名字下面，一眼看得出自己走到哪了。</p>
+          </div>
+        </div>
+
+        <div class="form-layout" style="grid-template-columns:minmax(0,640px)">
+            <div>
+            <div class="auth-tabs">
+              <button type="button" id="tab-login" class="on">登录 / LOGIN</button>
+              <button type="button" id="tab-register">注册 / SIGN UP</button>
+            </div>
+
+            <!-- 登录 -->
+            <form id="login-form" novalidate>
+              <div class="field" id="f-l-name">
+                <label class="label" for="l-name">用户名 / USERNAME</label>
+                <input class="input" type="text" id="l-name" placeholder="请输入用户名" autocomplete="username">
+                <div class="hint" data-hint>注册时用的名字</div>
+              </div>
+              <div class="field" id="f-l-pwd">
+                <label class="label" for="l-pwd">密码 / PASSWORD</label>
+                <div class="pwd-wrap">
+                  <input class="input" type="password" id="l-pwd" placeholder="••••••" autocomplete="current-password">
+                  <button class="show-pwd" type="button" data-toggle="l-pwd">显示</button>
+                </div>
+                <div class="hint" data-hint>忘记密码？本地账号无法找回，重新注册一个即可</div>
+              </div>
+              <button class="btn-lime" type="submit">进入</button>
+              <div class="field" style="margin-top:14px"><div class="ok" id="login-msg" style="min-height:0"></div></div>
+            </form>
+
+            <!-- 注册 -->
+            <form id="register-form" style="display:none" novalidate>
+              <div class="field" id="f-r-name">
+                <label class="label" for="r-name">用户名 / USERNAME</label>
+                <input class="input" type="text" id="r-name" placeholder="设置一个用户名" autocomplete="username">
+                <div class="hint" data-hint>2–12 个字符，中文英文都行</div>
+              </div>
+              <div class="field" id="f-r-pwd">
+                <label class="label" for="r-pwd">密码 / PASSWORD</label>
+                <div class="pwd-wrap">
+                  <input class="input" type="password" id="r-pwd" placeholder="至少 6 位" autocomplete="new-password">
+                  <button class="show-pwd" type="button" data-toggle="r-pwd">显示</button>
+                </div>
+                <div class="hint" data-hint>至少 6 位，建议字母 + 数字</div>
+              </div>
+              <div class="field" id="f-r-pwd2">
+                <label class="label" for="r-pwd2">确认密码 / REPEAT</label>
+                <input class="input" type="password" id="r-pwd2" placeholder="再输一次" autocomplete="new-password">
+                <div class="hint" data-hint>两次要一致</div>
+              </div>
+              <button class="btn-lime" type="submit">注册并进入</button>
+              <div class="field" style="margin-top:14px"><div class="ok" id="register-msg" style="min-height:0"></div></div>
+            </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem("cs_users")) || []; }
+      catch (e) { return []; }
+    }
+    function saveUsers(list) { try { localStorage.setItem("cs_users", JSON.stringify(list)); } catch (e) {} }
+
+    /* 字段级校验：错误写在字段下面，通过时给正向反馈 */
+    function setField(id, state, text) {
+      var field = document.getElementById(id);
+      if (!field) return;
+      var box = field.querySelector(".err, .ok") || document.createElement("div");
+      if (!box.parentNode) field.appendChild(box);
+      box.className = state === "ok" ? "ok" : (state === "err" ? "err" : "hint");
+      box.textContent = text || field.querySelector("[data-hint]").getAttribute("data-hint");
+      field.classList.toggle("invalid", state === "err");
+    }
+
+    function resetField(id) {
+      var field = document.getElementById(id);
+      if (!field) return;
+      var hint = field.querySelector("[data-hint]");
+      var box = field.querySelector(".err, .ok");
+      if (box) { box.className = "hint"; box.textContent = hint ? hint.getAttribute("data-hint") : ""; }
+      field.classList.remove("invalid");
+    }
+
+    /* 显示 / 隐藏密码 */
+    document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var input = document.getElementById(btn.getAttribute("data-toggle"));
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.textContent = show ? "隐藏" : "显示";
+      });
+    });
+
+    /* 登录 / 注册切换 */
+    var loginForm = document.getElementById("login-form");
+    var registerForm = document.getElementById("register-form");
+
+    function switchTab(toLogin) {
+      loginForm.style.display = toLogin ? "" : "none";
+      registerForm.style.display = toLogin ? "none" : "";
+      document.getElementById("tab-login").classList.toggle("on", toLogin);
+      document.getElementById("tab-register").classList.toggle("on", !toLogin);
+    }
+    document.getElementById("tab-login").addEventListener("click", function () { switchTab(true); });
+    document.getElementById("tab-register").addEventListener("click", function () { switchTab(false); });
+
+    /* ---------- 注册 ---------- */
+    var rName = document.getElementById("r-name");
+    var rPwd = document.getElementById("r-pwd");
+    var rPwd2 = document.getElementById("r-pwd2");
+
+    rName.addEventListener("blur", function () {
+      var v = rName.value.trim();
+      if (!v) return setField("f-r-name", "err", "用户名不能为空。");
+      if (v.length < 2 || v.length > 12) return setField("f-r-name", "err", "长度要在 2–12 个字符之间。");
+      if (getUsers().some(function (u) { return u.name === v; })) return setField("f-r-name", "err", "这个名字已经被注册了。");
+      setField("f-r-name", "ok", "这个名字可以用。");
+    });
+
+    rPwd.addEventListener("input", function () {
+      if (!rPwd.value) return resetField("f-r-pwd");
+      if (rPwd.value.length < 6) return setField("f-r-pwd", "err", "还差 " + (6 - rPwd.value.length) + " 位。");
+      setField("f-r-pwd", "ok", "长度够了。");
+    });
+
+    rPwd2.addEventListener("input", function () {
+      if (!rPwd2.value) return resetField("f-r-pwd2");
+      if (rPwd2.value !== rPwd.value) return setField("f-r-pwd2", "err", "两次输入不一致。");
+      setField("f-r-pwd2", "ok", "两次输入一致。");
+    });
+
+    registerForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var msg = document.getElementById("register-msg");
+      var name = rName.value.trim();
+      var pwd = rPwd.value;
+
+      if (!name || name.length < 2) { setField("f-r-name", "err", "用户名至少要 2 个字符。"); rName.focus(); return; }
+      if (pwd.length < 6) { setField("f-r-pwd", "err", "密码至少 6 位。"); rPwd.focus(); return; }
+      if (pwd !== rPwd2.value) { setField("f-r-pwd2", "err", "两次输入不一致。"); rPwd2.focus(); return; }
+
+      var users = getUsers();
+      if (users.some(function (u) { return u.name === name; })) {
+        setField("f-r-name", "err", "这个名字已经被注册了。");
+        return;
+      }
+      users.push({ name: name, pwd: pwd });
+      saveUsers(users);
+      CSStore.setUser({ name: name });
+      msg.className = "ok";
+      msg.textContent = "注册成功，正在进入首页……";
+      setTimeout(function () { location.href = "index.html"; }, 900);
+    });
+
+    /* ---------- 登录 ---------- */
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var msg = document.getElementById("login-msg");
+      var name = document.getElementById("l-name").value.trim();
+      var pwd = document.getElementById("l-pwd").value;
+
+      if (!name) { setField("f-l-name", "err", "请填写用户名。"); return; }
+      if (!pwd) { setField("f-l-pwd", "err", "请填写密码。"); return; }
+
+      var hit = getUsers().filter(function (u) { return u.name === name && u.pwd === pwd; })[0];
+      if (!hit) {
+        setField("f-l-pwd", "err", "用户名或密码不对，还没注册就先注册。");
+        msg.className = "err";
+        msg.textContent = "登录失败。";
+        return;
+      }
+      CSStore.setUser({ name: hit.name });
+      msg.className = "ok";
+      msg.textContent = "登录成功，正在进入首页……";
+      setTimeout(function () { location.href = "index.html"; }, 900);
+    });
+
+    /* ---------- 已登录状态 ---------- */
+    document.addEventListener("DOMContentLoaded", function () {
+      var user = CSStore.getUser();
+      if (!user) return;
+      var box = document.querySelector(".form-layout");
+      box.innerHTML = '<div><div class="kicker">已登录 / SIGNED IN</div>' +
+        '<h3 style="font-size:26px;font-weight:800;letter-spacing:-0.02em">你好，' + user.name + "</h3>" +
+        '<p style="margin-top:12px;font-size:13px;color:var(--paper-56);max-width:42ch">接着上次的章节往下读，或者去地图上看全站走到哪一关了。</p>' +
+        '<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">' +
+        '<a class="btn-lime" href="index.html">回首页</a>' +
+        '<a class="btn-line" href="mindmap.html">看地图</a>' +
+        '<button class="btn-line" type="button" id="logout-btn">退出登录</button>' +
+        "</div></div>" +
+        '<div class="form-note"><b>当前账号</b><ul>' +
+        "<li>用户名：" + user.name + "</li>" +
+        "<li>收藏：" + CSStore.getFavs().length + " 门</li>" +
+        "<li>连续学习：" + CSStore.streak() + " 天</li>" +
+        "</ul></div>";
+
+      document.getElementById("logout-btn").addEventListener("click", function () {
+        CSStore.logout();
+        location.reload();
+      });
+    });
+  </script>
+</body>
+</html>

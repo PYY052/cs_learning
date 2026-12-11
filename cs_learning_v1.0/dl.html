@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深度学习 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-course="dl">
+  <div class="readbar" id="readbar"></div>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <div class="wrap">
+      <nav class="breadcrumb"><a href="index.html">首页</a> / <a href="courses.html">课程总览</a> / 深度学习</nav>
+
+      <div class="detail">
+        <aside class="rail" id="course-tree"></aside>
+
+        <div id="course-main"></div>
+
+        <aside class="side">
+          <div class="aside-card">
+            <div class="lb">本章进度</div>
+            <div class="kv"><span>已读知识点</span><b id="aside-read">0 / 0</b></div>
+            <div class="kv"><span>完成度</span><b class="hl" id="aside-pct">0%</b></div>
+            <div class="bar" style="margin-top:12px"><i id="aside-bar" style="width:0"></i></div>
+          </div>
+
+          <div class="aside-card">
+            <div class="lb">怎么读这一门</div>
+            <div class="kv"><span>核心</span><b>先看</b></div>
+            <div class="kv"><span>延伸</span><b>再扫</b></div>
+            <div class="kv"><span>计算</span><b>动手算</b></div>
+            <div class="kv"><span>进阶</span><b>有余力看</b></div>
+            <p style="margin-top:10px;font-size:11px">标记不是难度，是优先级：荧光的是考点，灰的知道有这回事就行。</p>
+          </div>
+
+          <div class="aside-card">
+            <div class="lb">站内入口</div>
+            <a class="link-row" href="mindmap.html">知识地图 · 看这门课在哪一关</a>
+            <a class="link-row" href="favorites.html">我的收藏 · 加备注</a>
+            <a class="link-row" href="courses.html">课程总览 · 换一门</a>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stepbar" id="stepbar"></div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/quiz.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var id = document.body.getAttribute("data-course");
+      var course = SITE.courses.filter(function (c) { return c.id === id; })[0];
+      if (course) renderDetail(course);
+    });
+  </script>
+</body>
+</html>

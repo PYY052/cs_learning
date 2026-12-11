@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的收藏 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <div class="wrap">
+      <nav class="breadcrumb"><a href="index.html">首页</a> / 我的收藏</nav>
+
+      <section class="sec" style="padding-top:34px">
+        <div class="sec-head">
+          <div class="sec-no">SAVED / 清单</div>
+          <div>
+            <h2 class="sec-h2">收藏是一门一门攒的</h2>
+            <p class="sec-p">八门课里真正值得反复看的那几条，挑出来放在一张表里，按自己的顺序排，顺手写上为什么留它。</p>
+          </div>
+        </div>
+
+        <div class="form-layout" style="gap:32px;align-items:end;margin-bottom:26px">
+          <div class="field" style="margin-bottom:0">
+            <label class="label" for="fav-select">添加到收藏</label>
+            <select id="fav-select"></select>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;padding-bottom:2px">
+            <button class="btn-lime" type="button" id="add-fav">加入收藏</button>
+            <span class="mono" id="fav-count" style="font-size:10px;color:var(--paper-38)"></span>
+          </div>
+        </div>
+        <div class="field" style="margin:-12px 0 22px"><div class="ok" id="fav-msg" style="min-height:0"></div></div>
+
+        <div class="tbl-wrap">
+          <table class="tbl" id="fav-table">
+            <colgroup>
+              <col style="width:34px"><col style="width:44px"><col style="width:190px">
+              <col style="width:88px"><col><col style="width:56px">
+            </colgroup>
+            <thead>
+              <tr><th></th><th>#</th><th>课程</th><th>方向</th><th>备注</th><th>操作</th></tr>
+            </thead>
+            <tbody id="fav-body"></tbody>
+          </table>
+          <div class="empty-note" id="fav-empty" style="display:none">暂无收藏 · 可在上方添加，或到课程页点"☆ 收藏"</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    var CAT_LABEL = {};
+    SITE.categories.forEach(function (c) { CAT_LABEL[c.key] = c.label; });
+
+    function getNotes() {
+      try { return JSON.parse(localStorage.getItem("cs_fav_note")) || {}; }
+      catch (e) { return {}; }
+    }
+    function saveNotes(n) { try { localStorage.setItem("cs_fav_note", JSON.stringify(n)); } catch (e) {} }
+
+    function courseById(id) {
+      return SITE.courses.filter(function (c) { return c.id === id; })[0];
+    }
+
+    function renderSelect() {
+      var favs = CSStore.getFavs();
+      var sel = document.getElementById("fav-select");
+      var rest = SITE.courses.filter(function (c) { return favs.indexOf(c.id) === -1; });
+      sel.innerHTML = rest.length
+        ? rest.map(function (c) { return '<option value="' + c.id + '">' + c.title + "</option>"; }).join("")
+        : '<option value="">（八门课都收藏了）</option>';
+    }
+
+    function renderTable() {
+      var favs = CSStore.getFavs();
+      var notes = getNotes();
+      var body = document.getElementById("fav-body");
+      var empty = document.getElementById("fav-empty");
+
+      document.getElementById("fav-count").textContent = favs.length + " / " + SITE.courses.length;
+      empty.style.display = favs.length ? "none" : "block";
+
+      body.innerHTML = favs.map(function (id, i) {
+        var c = courseById(id);
+        if (!c) return "";
+        var note = notes[id] || "";
+        return '<tr draggable="true" data-id="' + id + '">' +
+          '<td class="grip" title="拖拽排序">⠿</td>' +
+          "<td>" + (i + 1 < 10 ? "0" : "") + (i + 1) + "</td>" +
+          '<td><a class="lnk" href="' + c.file + '">' + c.title + "</a></td>" +
+          "<td>" + (CAT_LABEL[c.category] || "-") + "</td>" +
+          '<td class="note-cell' + (note ? "" : " empty") + '">' + (note || "双击添加备注") + "</td>" +
+          '<td><button class="op-btn" type="button" data-del="' + id + '">删除</button></td>' +
+          "</tr>";
+      }).join("");
+
+      /* 双击编辑备注 */
+      Array.prototype.forEach.call(body.querySelectorAll(".note-cell"), function (td) {
+        td.addEventListener("dblclick", function () {
+          var tr = td.closest("tr");
+          var id = tr.getAttribute("data-id");
+          var input = document.createElement("input");
+          input.type = "text";
+          input.value = getNotes()[id] || "";
+          input.maxLength = 40;
+          td.textContent = "";
+          td.appendChild(input);
+          input.focus();
+          input.addEventListener("blur", function () {
+            var all = getNotes();
+            all[id] = input.value.trim();
+            saveNotes(all);
+            renderTable();
+          });
+          input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") input.blur();
+          });
+        });
+      });
+
+      /* 删除 */
+      Array.prototype.forEach.call(body.querySelectorAll("[data-del]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-del");
+          if (confirm("从收藏里删掉这门课程？")) {
+            CSStore.toggleFav(id);
+            renderTable();
+            renderSelect();
+            msg("已删除。");
+          }
+        });
+      });
+
+      /* 拖拽排序 */
+      var dragId = null;
+      Array.prototype.forEach.call(body.querySelectorAll("tr"), function (tr) {
+        tr.addEventListener("dragstart", function (e) {
+          dragId = tr.getAttribute("data-id");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", dragId);
+          tr.style.opacity = "0.45";
+        });
+        tr.addEventListener("dragend", function () {
+          tr.style.opacity = "1";
+          body.querySelectorAll("tr").forEach(function (x) { x.classList.remove("drag-over"); });
+        });
+        tr.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          tr.classList.add("drag-over");
+        });
+        tr.addEventListener("dragleave", function () { tr.classList.remove("drag-over"); });
+        tr.addEventListener("drop", function (e) {
+          e.preventDefault();
+          tr.classList.remove("drag-over");
+          var targetId = tr.getAttribute("data-id");
+          if (!dragId || dragId === targetId) return;
+          var arr = CSStore.getFavs().slice();
+          var from = arr.indexOf(dragId);
+          var to = arr.indexOf(targetId);
+          arr.splice(from, 1);
+          arr.splice(to, 0, dragId);
+          try { localStorage.setItem("cs_fav", JSON.stringify(arr)); } catch (err) {}
+          renderTable();
+          msg("顺序已保存。");
+        });
+      });
+
+      renderSelect();
+    }
+
+    function msg(text, bad) {
+      var el = document.getElementById("fav-msg");
+      el.textContent = text || "";
+      el.className = bad ? "err" : "ok";
+    }
+
+    document.getElementById("add-fav").addEventListener("click", function () {
+      var sel = document.getElementById("fav-select");
+      var id = sel.value;
+      if (!id) { msg("八门课都已经在收藏里了。", true); return; }
+      CSStore.toggleFav(id);
+      renderTable();
+      msg("已加入收藏，当前 " + CSStore.getFavs().length + " 门。");
+    });
+
+    document.addEventListener("DOMContentLoaded", renderTable);
+  </script>
+</body>
+</html>

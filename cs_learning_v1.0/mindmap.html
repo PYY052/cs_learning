@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识地图 · CS Knowledge Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <div class="wrap">
+      <nav class="breadcrumb"><a href="index.html">首页</a> / 知识地图</nav>
+
+      <section class="sec" style="padding-top:34px">
+        <div class="sec-head">
+          <div class="sec-no">MAP / 08 关</div>
+          <div>
+            <h2 class="sec-h2">八门课，一条能走的路</h2>
+            <p class="sec-p">每门课是一关，沿着一条路往下走。走完一门，路的下一段亮起来；哪一关留过错题，卡上会有一个小点。</p>
+          </div>
+        </div>
+
+        <div class="map-shell">
+          <div class="map-hud">
+            <div>
+              <div class="hud-a">CS KNOWLEDGE HUB / 全站进度</div>
+              <div class="hud-b"><span id="hud-no" style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:var(--paper)">01 / 08 关卡</span><span id="hud-pct">已走 0%</span></div>
+              <div class="hud-c" id="hud-now">当前：尚未开始</div>
+            </div>
+            <div class="spacer"></div>
+            <div class="view-switch">
+              <button type="button" data-view="map" class="on">地图</button>
+              <button type="button" data-view="list">列表</button>
+            </div>
+          </div>
+
+          <div class="map-scroll" id="map-scroll">
+            <div id="map-pane">
+              <div class="map-track" id="map-track"></div>
+            </div>
+            <div class="map-list" id="map-list"></div>
+          </div>
+
+          <div class="map-foot">
+            <div class="map-legend">
+              <span><i class="sq done"></i>已通关</span>
+              <span><i class="sq now"></i>进行中</span>
+              <span><i class="sq"></i>可进入</span>
+              <span>● 该关有错题（同色，不加红）</span>
+            </div>
+            <div class="map-mini" id="map-mini" aria-label="总进度"></div>
+          </div>
+        </div>
+
+        <p class="map-hint">← 横向滚动探索 · 或按住拖拽 → ｜ 窄屏自动改为纵向列表</p>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/mindmap.js"></script>
+</body>
+</html>
